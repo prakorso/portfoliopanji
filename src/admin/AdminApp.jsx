@@ -27,12 +27,12 @@ const api = async (url, options = {}) => {
 }
 
 export default function AdminApp() {
-  const [session, setSession] = useState({ loading: true, signedIn: false, configured: true })
+  const [session, setSession] = useState({ loading: true, signedIn: false, configured: true, canSave: true })
 
   useEffect(() => {
     api('/api/admin/session')
       .then((s) => setSession({ loading: false, ...s }))
-      .catch(() => setSession({ loading: false, signedIn: false, configured: false }))
+      .catch(() => setSession({ loading: false, signedIn: false, configured: false, canSave: false }))
   }, [])
 
   useEffect(() => {
@@ -43,7 +43,7 @@ export default function AdminApp() {
   if (!session.signedIn) {
     return <SignIn configured={session.configured} onDone={() => setSession((s) => ({ ...s, signedIn: true }))} />
   }
-  return <Workspace onSignOut={() => setSession((s) => ({ ...s, signedIn: false }))} />
+  return <Workspace canSave={session.canSave} onSignOut={() => setSession((s) => ({ ...s, signedIn: false }))} />
 }
 
 const Splash = ({ children }) => (
@@ -84,7 +84,8 @@ function SignIn({ configured, onDone }) {
         <h1 className="ad-signin__title">Masuk</h1>
         {!configured && (
           <p className="af-error">
-            Situs ini belum punya kata sandi admin. Tambahkan <code>ADMIN_PASSWORD</code> di Netlify.
+            Situs ini belum punya kata sandi admin. Tambahkan <code>ADMIN_PASSWORD</code> di Netlify, lalu
+            deploy ulang sekali — nilai rahasia baru sampai ke server pada deploy berikutnya.
           </p>
         )}
         <label className="af-label" htmlFor="pw">Kata sandi</label>
@@ -108,7 +109,7 @@ function SignIn({ configured, onDone }) {
 
 /* --------------------------------------------------------------- workspace */
 
-function Workspace({ onSignOut }) {
+function Workspace({ canSave, onSignOut }) {
   const [content, setContent] = useState(null)
   const [error, setError] = useState('')
   const [open, setOpen] = useState({ kind: 'page', name: schema.pages[0].name })
@@ -175,6 +176,13 @@ function Workspace({ onSignOut }) {
           </button>
         </div>
       </header>
+
+      {!canSave && (
+        <p className="ad-banner">
+          Menyimpan belum aktif: situs ini belum punya <code>GITHUB_TOKEN</code>. Isi di Netlify, lalu deploy ulang
+          sekali. Sampai itu beres, perubahan di sini tidak akan tersimpan.
+        </p>
+      )}
 
       <div className="ad-body">
         <nav className="ad-side" aria-label="Bagian">

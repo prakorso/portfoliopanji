@@ -7,10 +7,14 @@
 import {
   checkPassword, isConfigured, issueToken, isSignedIn, sessionCookie, clearedCookie, json
 } from './lib/auth.mjs'
+import { canWrite } from './lib/repo.mjs'
 
 export default async (request) => {
   if (request.method === 'GET') {
-    return json({ signedIn: isSignedIn(request), configured: isConfigured() })
+    // `canSave` is worth reporting here rather than leaving it to be discovered
+    // at the Save button: someone who has just set the site up should be told
+    // that writing is not wired up before they spend time typing, not after.
+    return json({ signedIn: isSignedIn(request), configured: isConfigured(), canSave: canWrite() })
   }
 
   if (request.method === 'DELETE') {
@@ -21,7 +25,12 @@ export default async (request) => {
 
   if (!isConfigured()) {
     return json(
-      { error: 'This site has no admin password set yet. Add ADMIN_PASSWORD in Netlify.' },
+      {
+        error:
+          'This site has no admin password yet. Add ADMIN_PASSWORD in Netlify — ' +
+          'and if you just added it, deploy the site once, because a secret only ' +
+          'reaches the functions on the next deploy.'
+      },
       503
     )
   }
