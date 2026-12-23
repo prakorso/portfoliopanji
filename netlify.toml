@@ -2,6 +2,10 @@
   command = "npm run build"
   publish = "dist"
   functions = "netlify/functions"
+  # Saving in /admin commits content, and the live site reads content from the
+  # repository at runtime — so those commits do not need a deploy. This decides
+  # which ones do. See scripts/skip-content-build.mjs.
+  ignore = "node scripts/skip-content-build.mjs"
 
 [build.environment]
   NODE_VERSION = "20"
@@ -41,6 +45,13 @@
   from = "/*"
   to = "/index.html"
   status = 200
+
+# The edge caches /api/content for a minute; the browser should keep asking so
+# a published edit shows up on the next page view rather than on the next hour.
+[[headers]]
+  for = "/api/content"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
 
 [[headers]]
   for = "/assets/*"

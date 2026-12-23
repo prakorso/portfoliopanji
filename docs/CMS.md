@@ -56,6 +56,39 @@ CMS, but setting it to `main` keeps things tidy.
 
 ---
 
+## Why saving no longer waits for a deploy
+
+Publishing in /admin commits to `main`, and the site reads its content from the
+repository while it is running. So a change to words or pictures is live within
+about a minute without Netlify building anything.
+
+```
+Save in /admin  →  commit to GitHub  →  the live site picks it up
+                                        (no build, no deploy)
+```
+
+Three pieces make that work:
+
+| Piece | What it does |
+| --- | --- |
+| `netlify/functions/content.mjs` | serves `content/**` straight from the repository at `/api/content`, cached one minute at the edge |
+| `src/lib/liveContent.js` | the page paints from the copy baked into the bundle, then swaps in the live one if it differs |
+| `scripts/skip-content-build.mjs` | tells Netlify not to build for a commit the running site can already read |
+
+The bundled copy is still there and still correct — it is what the page shows
+first, and what it falls back to if the API is ever unreachable. The site is
+never worse off than before.
+
+**A build still runs** when you add or delete a project, or when the code
+changes. Those are the cases the running site cannot absorb on its own: the
+content API is told which files exist by a list written during the build.
+
+**A photo you have just uploaded** is in the repository but not yet on
+Netlify's CDN. The page notices that and loads that one picture from the
+repository instead, so it appears straight away.
+
+---
+
 ## One-time setup
 
 You only do this once. Until it is done, `/admin` will load but sign-in will fail.

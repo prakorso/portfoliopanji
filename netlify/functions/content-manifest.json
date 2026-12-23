@@ -1,0 +1,15 @@
+{
+  "pages": [
+    "about",
+    "contact",
+    "experience",
+    "general",
+    "homepage",
+    "skills"
+  ],
+  "projects": [
+    "axioo-pongo.yml",
+    "perkasa-motors.yml",
+    "rumah-123.yml"
+  ]
+}

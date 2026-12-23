@@ -32,6 +32,7 @@ import {
 } from '../content/index.js'
 import { whatsAppUrl } from './whatsapp.js'
 import { projectMedia, projectLinks, isVideo, mediaThumb, mediaHref } from './media.js'
+import { assetFallbackUrl } from './liveAssets.js'
 
 export const PDF_FILENAME = 'Muhammad-Panji-Prakorsowibowo-Portfolio.pdf'
 
@@ -93,8 +94,15 @@ const asList = (v) => (Array.isArray(v) ? v.filter(Boolean) : [])
 async function loadImage(src, targetPx = 640, flattenOn = '', cropAspect = 0) {
   if (!clean(src)) return null
   try {
-    const res = await fetch(src)
-    if (!res.ok) return null
+    // An upload committed but not yet deployed is a 404 here; the repository
+    // still has it, so fall back there rather than leaving a gap on the page.
+    let res = await fetch(src)
+    if (!res.ok) {
+      const fallback = assetFallbackUrl(src)
+      if (!fallback) return null
+      res = await fetch(fallback)
+      if (!res.ok) return null
+    }
     const blob = await res.blob()
     const dataUrl = await new Promise((resolve, reject) => {
       const reader = new FileReader()
