@@ -88,6 +88,12 @@ Tanpa yang pertama, `/admin` menolak login dan mengatakan apa yang kurang.
 Tanpa `GITHUB_TOKEN`, login tetap bisa tapi menyimpan akan ditolak dengan
 pesan yang jelas.
 
+> **Setelah menambah atau mengganti salah satu nilai di atas, picu deploy ulang
+> sekali** — di Netlify: **Deploys → Trigger deploy → Deploy site**. Nilai yang
+> ditandai *secret* baru sampai ke function pada deploy berikutnya, bukan
+> seketika. Selama belum di-deploy ulang, `/admin` masih mengira kata sandinya
+> belum diisi.
+
 Kunci yang menandatangani sesi tidak disimpan di mana-mana: ia diturunkan dari
 kata sandi itu sendiri memakai scrypt. Jadi hanya ada satu rahasia yang perlu
 dijaga, dan mengganti kata sandi otomatis memutus semua sesi yang masih
@@ -103,7 +109,7 @@ repo `prakorso/portfoliopanji` saja, dengan izin **Contents: Read and write**.
 
 | Gejala | Artinya |
 | --- | --- |
-| "Situs ini belum punya kata sandi admin" | `ADMIN_PASSWORD` belum diisi di Netlify. |
+| "Situs ini belum punya kata sandi admin" | `ADMIN_PASSWORD` belum diisi — atau sudah diisi tapi situsnya belum di-deploy ulang sejak itu. |
 | "Situs ini belum punya GITHUB_TOKEN" | Token belum diisi, jadi server belum bisa menulis ke repo. |
 | "Berkas itu berubah saat Anda menyunting" | Ada perubahan lain yang masuk duluan. Muat ulang halaman, lalu ulangi suntingan. |
 | Sudah disimpan tapi situs belum berubah | Tunggu sekitar satu menit — jawaban `/api/content` disimpan sebentar di tepi jaringan. |
