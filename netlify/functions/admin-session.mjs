@@ -21,7 +21,7 @@ export default async (request) => {
 
   if (!isConfigured()) {
     return json(
-      { error: 'This site has no admin password set yet. Add ADMIN_PASSWORD and ADMIN_SESSION_SECRET in Netlify.' },
+      { error: 'This site has no admin password set yet. Add ADMIN_PASSWORD in Netlify.' },
       503
     )
   }

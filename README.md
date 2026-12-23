@@ -7,7 +7,7 @@ Built with **React + Vite + React Router**, deployed on **Netlify**, with conten
 through a purpose-built admin at `/admin` and stored as YAML files in this repository.
 
 > **Editing the site:** open `/admin` and sign in with a password — no GitHub account needed.
-> See [docs/CMS.md](docs/CMS.md) for a walkthrough and the three Netlify settings it needs.
+> See [docs/CMS.md](docs/CMS.md) for a walkthrough and the two Netlify settings it needs.
 
 ---
 

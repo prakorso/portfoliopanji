@@ -3,14 +3,20 @@
  *
  * The owner signs in with a password and gets a signed cookie; every endpoint
  * that changes anything checks that cookie before doing a thing. The password
- * and the signing key live in Netlify's environment, never in the repository
- * and never in anything the browser receives.
+ * lives in Netlify's environment, never in the repository and never in
+ * anything the browser receives.
+ *
+ * The key that signs the cookie is derived from that password rather than
+ * stored beside it, so there is only one secret to keep and it is the one the
+ * owner already chose. scrypt is what makes that safe: a stolen cookie reveals
+ * a signature, and deriving the key slowly is what stops that signature from
+ * being a cheap offline guessing game against the password.
  *
  * Nothing here can be reached from the browser except through the endpoints
  * that import it — this file sits in a subdirectory precisely so Netlify does
  * not publish it as a function of its own.
  */
-import { createHmac, timingSafeEqual, randomBytes } from 'node:crypto'
+import { createHmac, timingSafeEqual, randomBytes, scryptSync } from 'node:crypto'
 
 const COOKIE = 'portfolio_admin'
 const MAX_AGE_SECONDS = 60 * 60 * 12
@@ -27,11 +33,27 @@ function matches(a, b) {
   return timingSafeEqual(h(left), h(right))
 }
 
-const secret = () => process.env.ADMIN_SESSION_SECRET || ''
 const password = () => process.env.ADMIN_PASSWORD || ''
 
+// Deriving costs real time by design, so each warm instance does it once.
+let cachedFor = null
+let cachedKey = null
+
+function secret() {
+  // An explicitly set key wins, for anyone who would rather keep the two apart.
+  if (process.env.ADMIN_SESSION_SECRET) return process.env.ADMIN_SESSION_SECRET
+
+  const pw = password()
+  if (!pw) return ''
+  if (cachedFor !== pw) {
+    cachedKey = scryptSync(pw, 'portfolio-admin-session', 32).toString('base64')
+    cachedFor = pw
+  }
+  return cachedKey
+}
+
 /** True when the site has been given everything it needs to allow a sign-in. */
-export const isConfigured = () => Boolean(secret() && password())
+export const isConfigured = () => Boolean(password())
 
 export function checkPassword(candidate) {
   if (!isConfigured()) return false

@@ -84,8 +84,7 @@ function SignIn({ configured, onDone }) {
         <h1 className="ad-signin__title">Masuk</h1>
         {!configured && (
           <p className="af-error">
-            Situs ini belum punya kata sandi admin. Tambahkan <code>ADMIN_PASSWORD</code> dan{' '}
-            <code>ADMIN_SESSION_SECRET</code> di Netlify.
+            Situs ini belum punya kata sandi admin. Tambahkan <code>ADMIN_PASSWORD</code> di Netlify.
           </p>
         )}
         <label className="af-label" htmlFor="pw">Kata sandi</label>

@@ -76,17 +76,23 @@ diubah.
 
 ## Pengaturan yang perlu ada di Netlify
 
-Tiga nilai, semuanya di **Site configuration → Environment variables**:
+Dua nilai, keduanya di **Site configuration → Environment variables**, dan
+sebaiknya ditandai *secret*:
 
 | Nama | Isi |
 | --- | --- |
 | `ADMIN_PASSWORD` | Kata sandi untuk masuk ke `/admin`. Pilih sendiri. |
-| `ADMIN_SESSION_SECRET` | Kunci penanda sesi. Teks acak panjang; tidak perlu diingat. |
 | `GITHUB_TOKEN` | Token GitHub dengan izin tulis ke repo ini, supaya server bisa menyimpan. |
 
-Tanpa dua yang pertama, `/admin` menolak login dan mengatakan apa yang kurang.
+Tanpa yang pertama, `/admin` menolak login dan mengatakan apa yang kurang.
 Tanpa `GITHUB_TOKEN`, login tetap bisa tapi menyimpan akan ditolak dengan
 pesan yang jelas.
+
+Kunci yang menandatangani sesi tidak disimpan di mana-mana: ia diturunkan dari
+kata sandi itu sendiri memakai scrypt. Jadi hanya ada satu rahasia yang perlu
+dijaga, dan mengganti kata sandi otomatis memutus semua sesi yang masih
+terbuka. (Kalau suatu saat ingin kunci yang terpisah, isi
+`ADMIN_SESSION_SECRET` dan nilai itu yang dipakai.)
 
 `GITHUB_TOKEN` sebaiknya *fine-grained personal access token* yang dibatasi ke
 repo `prakorso/portfoliopanji` saja, dengan izin **Contents: Read and write**.
@@ -97,7 +103,7 @@ repo `prakorso/portfoliopanji` saja, dengan izin **Contents: Read and write**.
 
 | Gejala | Artinya |
 | --- | --- |
-| "Situs ini belum punya kata sandi admin" | `ADMIN_PASSWORD` atau `ADMIN_SESSION_SECRET` belum diisi di Netlify. |
+| "Situs ini belum punya kata sandi admin" | `ADMIN_PASSWORD` belum diisi di Netlify. |
 | "Situs ini belum punya GITHUB_TOKEN" | Token belum diisi, jadi server belum bisa menulis ke repo. |
 | "Berkas itu berubah saat Anda menyunting" | Ada perubahan lain yang masuk duluan. Muat ulang halaman, lalu ulangi suntingan. |
 | Sudah disimpan tapi situs belum berubah | Tunggu sekitar satu menit — jawaban `/api/content` disimpan sebentar di tepi jaringan. |
