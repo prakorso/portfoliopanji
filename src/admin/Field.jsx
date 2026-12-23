@@ -1,4 +1,13 @@
-import { useState } from 'react'
+import { createContext, useContext, useState } from 'react'
+
+/**
+ * How a field tells the preview what it controls.
+ *
+ * A context rather than a prop because fields nest four deep: threading a
+ * callback through every level is the kind of plumbing that quietly stops
+ * being passed down somewhere.
+ */
+export const FocusReporter = createContext(() => {})
 
 /**
  * Renders one field of the schema, whatever shape it is.
@@ -10,7 +19,9 @@ import { useState } from 'react'
  * to remember to change.
  */
 export default function Field({ field, value, onChange, path = '', onUpload }) {
+  const report = useContext(FocusReporter)
   const id = `${path}.${field.name}`
+  const points = { onFocus: () => report(value), onClick: () => report(value) }
   const label = field.label || field.name
   const optional = field.required === false
 
@@ -43,7 +54,16 @@ export default function Field({ field, value, onChange, path = '', onUpload }) {
     case 'image':
     case 'file':
       return (
-        <ImageField field={field} value={value} onChange={onChange} id={id} label={label} optional={optional} onUpload={onUpload} />
+        <ImageField
+          field={field}
+          value={value}
+          onChange={onChange}
+          id={id}
+          label={label}
+          optional={optional}
+          onUpload={onUpload}
+          onPoint={report}
+        />
       )
 
     case 'boolean':
@@ -69,7 +89,13 @@ export default function Field({ field, value, onChange, path = '', onUpload }) {
           <label className="af-label" htmlFor={id}>
             {label} {optional && <span className="af-opt">opsional</span>}
           </label>
-          <select id={id} className="af-input" value={value ?? field.default ?? ''} onChange={(e) => onChange(e.target.value)}>
+          <select
+            id={id}
+            className="af-input"
+            value={value ?? field.default ?? ''}
+            onChange={(e) => onChange(e.target.value)}
+            {...points}
+          >
             {(field.options ?? []).map((o) => (
               <option key={String(o.value)} value={o.value}>
                 {o.label}
@@ -92,6 +118,7 @@ export default function Field({ field, value, onChange, path = '', onUpload }) {
             type="number"
             value={value ?? ''}
             onChange={(e) => onChange(e.target.value === '' ? undefined : Number(e.target.value))}
+            {...points}
           />
           {field.hint && <p className="af-hint">{field.hint}</p>}
         </div>
@@ -103,7 +130,14 @@ export default function Field({ field, value, onChange, path = '', onUpload }) {
           <label className="af-label" htmlFor={id}>
             {label} {optional && <span className="af-opt">opsional</span>}
           </label>
-          <textarea id={id} className="af-input af-textarea" rows={4} value={value ?? ''} onChange={(e) => onChange(e.target.value)} />
+          <textarea
+            id={id}
+            className="af-input af-textarea"
+            rows={4}
+            value={value ?? ''}
+            onChange={(e) => onChange(e.target.value)}
+            {...points}
+          />
           {field.hint && <p className="af-hint">{field.hint}</p>}
         </div>
       )
@@ -114,7 +148,14 @@ export default function Field({ field, value, onChange, path = '', onUpload }) {
           <label className="af-label" htmlFor={id}>
             {label} {optional && <span className="af-opt">opsional</span>}
           </label>
-          <input id={id} className="af-input" type="text" value={value ?? ''} onChange={(e) => onChange(e.target.value)} />
+          <input
+            id={id}
+            className="af-input"
+            type="text"
+            value={value ?? ''}
+            onChange={(e) => onChange(e.target.value)}
+            {...points}
+          />
           {field.hint && <p className="af-hint">{field.hint}</p>}
         </div>
       )
@@ -232,7 +273,7 @@ function ListField({ field, value, onChange, path, onUpload, label }) {
 
 /* ------------------------------------------------------------------ images */
 
-function ImageField({ field, value, onChange, id, label, optional, onUpload }) {
+function ImageField({ field, value, onChange, id, label, optional, onUpload, onPoint }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
@@ -265,7 +306,7 @@ function ImageField({ field, value, onChange, id, label, optional, onUpload }) {
 
       <div className="af-image">
         {value ? (
-          <img className="af-image__preview" src={value} alt="" />
+          <img className="af-image__preview" src={value} alt="" onClick={() => onPoint?.(value)} />
         ) : (
           <span className="af-image__empty">Belum ada</span>
         )}

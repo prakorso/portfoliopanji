@@ -18,6 +18,29 @@ Yang bisa diubah: Homepage, About, Experience, Skills, Contact, nama situs &
 footer, serta tiap project lengkap dengan bab studi kasus, metrik, media dan
 tautannya. Gambar diunggah langsung dari komputer lewat tombol di field-nya.
 
+### Pratinjau di sebelah kanan
+
+Panel kanan menampilkan **situs yang sesungguhnya**, bukan tiruannya — komponen
+dan CSS yang sama persis dengan yang dilihat pengunjung. Isinya disuapi draf
+yang sedang kamu ketik, jadi perubahan terlihat sebelum disimpan, dan tidak
+ada yang bisa "melenceng" antara pratinjau dan hasil akhir.
+
+Klik sebuah isian, dan panel itu menggulir ke elemen yang dikendalikan isian
+tersebut lalu menyorotnya. Jadi tidak perlu lagi menebak-nebak isian ini yang
+mana di halaman.
+
+Tiga tombol di pojok kanan atas panel mengganti lebarnya: layar penuh, tablet,
+atau HP — untuk memeriksa tampilan di layar kecil tanpa membuka perangkat lain.
+Untuk project, ada pilihan tambahan: melihat **halaman studi kasusnya** atau
+**kartunya di beranda**, karena isi project muncul di dua tempat.
+
+Kalau sebuah isian tidak ketemu di halaman yang sedang dipratinjau, akan muncul
+keterangan kecil — biasanya karena isinya masih kosong, atau memang hanya
+dipakai di halaman lain.
+
+Tombol **Sembunyikan pratinjau** memberi form seluruh lebar layar kalau sedang
+tidak diperlukan.
+
 ### Daftar yang bisa ditambah dan diurutkan
 
 Milestone karier, bab studi kasus, metrik, media — semuanya daftar. Tiap baris

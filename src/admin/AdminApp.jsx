@@ -1,7 +1,21 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import Field from './Field.jsx'
+import Field, { FocusReporter } from './Field.jsx'
+import Preview from './Preview.jsx'
 import schema from './fields.yml'
 import './admin.css'
+
+/**
+ * Where on the public page each page's fields live, for when a field's value
+ * cannot be found by its text — an empty one, or a number.
+ */
+const SECTION_OF = {
+  homepage: 'home',
+  about: 'about',
+  experience: 'experience',
+  skills: 'about',
+  contact: 'contact',
+  general: 'home'
+}
 
 /**
  * The admin.
@@ -238,6 +252,7 @@ function Workspace({ canSave, onSignOut }) {
               name={open.name}
               definition={current.definition}
               initial={current.data}
+              fullContent={content}
               onUpload={upload}
               onSaved={load}
               onDeleted={() => {
@@ -256,11 +271,48 @@ function Workspace({ canSave, onSignOut }) {
 
 /* ------------------------------------------------------------------ editor */
 
-function Editor({ kind, name, definition, initial, onUpload, onSaved, onDeleted }) {
+function Editor({ kind, name, definition, initial, fullContent, onUpload, onSaved, onDeleted }) {
   const [draft, setDraft] = useState(initial)
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState('')
   const [error, setError] = useState('')
+  const [showPreview, setShowPreview] = useState(true)
+  const [locate, setLocate] = useState(null)
+  const [missed, setMissed] = useState(false)
+  // A project shows up in two places; which one you want depends on the field.
+  const [projectView, setProjectView] = useState('case')
+
+  /**
+   * The draft as the whole site would see it. The preview renders the real
+   * page, so it needs every page, not only the one being edited — with this
+   * one's unsaved state swapped in.
+   */
+  const previewContent = useMemo(() => {
+    const base = { ...(fullContent ?? {}) }
+    if (kind === 'page') {
+      base[name] = draft
+    } else {
+      base.projects = (base.projects ?? []).map((p) => (p.__file === name ? { ...draft, __file: name } : p))
+    }
+    return base
+  }, [fullContent, draft, kind, name])
+
+  const previewPath = useMemo(() => {
+    if (kind === 'page') return '/'
+    if (projectView === 'home') return '/'
+    const slug = initial?.slug || String(name).replace(/\.yml$/, '')
+    return `/projects/${slug}`
+  }, [kind, name, initial, projectView])
+
+  /** Point the preview at whatever this field controls. */
+  const onFieldFocus = useCallback(
+    (value) => {
+      if (typeof value !== 'string' || value.trim().length < 3) return
+      setMissed(false)
+      setLocate({ value, section: kind === 'page' ? SECTION_OF[name] : undefined, at: Date.now() })
+    },
+    [kind, name]
+  )
 
   const dirty = useMemo(() => JSON.stringify(draft) !== JSON.stringify(initial), [draft, initial])
 
@@ -315,7 +367,8 @@ function Editor({ kind, name, definition, initial, onUpload, onSaved, onDeleted 
   }
 
   return (
-    <article className="ad-editor">
+    <div className={`ad-split ${showPreview ? 'is-split' : ''}`}>
+      <article className="ad-editor">
       <header className="ad-editor__head">
         <div>
           <span className="label">{kind === 'page' ? 'Halaman' : 'Project'}</span>
@@ -330,12 +383,27 @@ function Editor({ kind, name, definition, initial, onUpload, onSaved, onDeleted 
               Hapus
             </button>
           )}
+          <button
+            className="af-btn af-btn--sm af-btn--ghost"
+            type="button"
+            onClick={() => setShowPreview((v) => !v)}
+          >
+            {showPreview ? 'Sembunyikan pratinjau' : 'Tampilkan pratinjau'}
+          </button>
           <button className="af-btn" type="button" onClick={save} disabled={busy || !dirty}>
             {busy ? 'Menyimpan…' : dirty ? 'Simpan' : 'Tersimpan'}
           </button>
         </div>
       </header>
 
+      {missed && (
+        <p className="ad-hintline">
+          Bagian ini tidak tampil di halaman yang sedang dipratinjau — isinya mungkin cuma dipakai di tempat lain,
+          atau masih kosong.
+        </p>
+      )}
+
+      <FocusReporter.Provider value={onFieldFocus}>
       <div className="ad-editor__fields">
         {(definition.fields ?? []).map((field) => (
           <Field
@@ -348,7 +416,38 @@ function Editor({ kind, name, definition, initial, onUpload, onSaved, onDeleted 
           />
         ))}
       </div>
-    </article>
+      </FocusReporter.Provider>
+      </article>
+
+      {showPreview && (
+        <aside className="ad-split__preview">
+          {kind === 'project' && (
+            <div className="ad-preview__where" role="group" aria-label="Halaman yang dipratinjau">
+              <button
+                type="button"
+                className={projectView === 'case' ? 'is-active' : ''}
+                onClick={() => setProjectView('case')}
+              >
+                Halaman studi kasus
+              </button>
+              <button
+                type="button"
+                className={projectView === 'home' ? 'is-active' : ''}
+                onClick={() => setProjectView('home')}
+              >
+                Kartu di beranda
+              </button>
+            </div>
+          )}
+          <Preview
+            path={previewPath}
+            draft={previewContent}
+            locate={locate}
+            onLocated={(found) => setMissed(!found)}
+          />
+        </aside>
+      )}
+    </div>
   )
 }
 

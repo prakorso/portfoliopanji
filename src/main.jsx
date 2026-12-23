@@ -3,6 +3,19 @@ import ReactDOM from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import App from './App.jsx'
 import { refreshContent } from './lib/liveContent.js'
+
+/**
+ * True only inside a frame on this same origin — i.e. the admin's preview pane.
+ * Checked here, before importing anything, so a reader of the portfolio never
+ * downloads the preview machinery at all.
+ */
+function framedByAdmin() {
+  try {
+    return window.parent !== window && window.parent.location.origin === window.location.origin
+  } catch {
+    return false
+  }
+}
 import './styles/tokens.css'
 import './styles/global.css'
 import './styles/components.css'
@@ -15,6 +28,9 @@ import './styles/components.css'
  *
  * The router sits outside the remount so the reader stays on the page they
  * were reading.
+ *
+ * The same remount is what lets the admin's preview pane show a draft: it hands
+ * this page content over the same path, and the page redraws from it.
  */
 function Root() {
   const [revision, setRevision] = useState(0)
@@ -27,6 +43,13 @@ function Root() {
     return () => {
       cancelled = true
     }
+  }, [])
+
+  useEffect(() => {
+    if (!framedByAdmin()) return
+    import('./lib/previewBridge.js').then(({ installPreviewBridge }) => {
+      installPreviewBridge(() => setRevision((n) => n + 1))
+    })
   }, [])
 
   return (

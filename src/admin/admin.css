@@ -561,3 +561,157 @@
     border-bottom: 1px solid var(--line);
   }
 }
+
+/* =========================================================
+   Pratinjau — situs aslinya, bukan tiruan
+   ========================================================= */
+
+.ad-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+/* Form kiri, situs kanan. Form diberi lebar tetap yang enak dibaca; sisanya
+   untuk pratinjau, karena itu yang perlu ruang. */
+@media (min-width: 1100px) {
+  .ad-split.is-split {
+    grid-template-columns: minmax(26rem, 34rem) minmax(0, 1fr);
+  }
+}
+
+.ad-split__preview {
+  position: sticky;
+  top: 4.8rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.ad-preview {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-alt);
+  overflow: hidden;
+}
+
+.ad-preview__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.45rem 0.6rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.ad-preview__title {
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.ad-preview__sizes,
+.ad-preview__where {
+  display: flex;
+  gap: 0.15rem;
+  margin-left: auto;
+}
+
+.ad-preview__where {
+  margin: 0;
+}
+
+.ad-preview__sizes button,
+.ad-preview__where button {
+  padding: 0.3rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-dim);
+  font: inherit;
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+
+.ad-preview__sizes button:hover,
+.ad-preview__where button:hover {
+  color: var(--text);
+}
+
+.ad-preview__sizes button.is-active,
+.ad-preview__where button.is-active {
+  border-color: transparent;
+  background: var(--surface-raised);
+  color: var(--white);
+}
+
+.ad-preview__stage {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  background: var(--bg);
+  padding: 0;
+}
+
+.ad-preview__stage.is-tablet,
+.ad-preview__stage.is-phone {
+  padding: 0.75rem;
+}
+
+.ad-preview__loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  pointer-events: none;
+}
+
+.ad-preview__frame {
+  width: 100%;
+  height: calc(100vh - 11rem);
+  min-height: 24rem;
+  border: 0;
+  background: var(--bg);
+}
+
+.is-tablet .ad-preview__frame {
+  width: 768px;
+  max-width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.is-phone .ad-preview__frame {
+  width: 390px;
+  max-width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.ad-hintline {
+  margin-bottom: 1rem;
+  padding: 0.5rem 0.7rem;
+  border-left: 2px solid var(--accent-soft);
+  background: var(--surface);
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
+/* Di layar sempit pratinjau pindah ke bawah form dan tidak lagi menempel. */
+@media (max-width: 1099px) {
+  .ad-split__preview {
+    position: static;
+  }
+  .ad-preview__frame {
+    height: 70vh;
+  }
+}
