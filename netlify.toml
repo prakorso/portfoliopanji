@@ -12,6 +12,9 @@
 
 # --- Static files ------------------------------------------------------------
 # These resolve normally; a missing file 404s instead of returning the SPA shell.
+# These live here and nowhere else. A public/_redirects file would silently win
+# over this one, and two copies of the same rules is how /admin ended up pointing
+# at a file that had been deleted.
 [[redirects]]
   from = "/assets/*"
   to = "/assets/:splat"
