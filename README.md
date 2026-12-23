@@ -4,10 +4,10 @@ A single-page personal portfolio positioning **Panji Prakorso** as a marketing p
 across **Brand, Digital, Performance and Growth**, plus three dedicated case-study pages.
 
 Built with **React + Vite + React Router**, deployed on **Netlify**, with content edited
-through **Decap CMS** at `/admin` and stored as YAML files in this repository.
+through a purpose-built admin at `/admin` and stored as YAML files in this repository.
 
-> **Editing the site:** open `/admin` and sign in with GitHub. See [docs/CMS.md](docs/CMS.md)
-> for the one-time GitHub OAuth setup and a walkthrough of every screen.
+> **Editing the site:** open `/admin` and sign in with a password — no GitHub account needed.
+> See [docs/CMS.md](docs/CMS.md) for a walkthrough and the three Netlify settings it needs.
 
 ---
 
@@ -52,14 +52,20 @@ content/             # ALL editable content — this is what /admin writes to
   projects/*.yml     # one file per case study, filename = URL slug
 
 public/
-  admin/             # Decap CMS — index.html + config.yml (the field definitions)
-  uploads/           # CMS-uploaded images and files (profile / projects / general)
+  uploads/           # images and files uploaded in the admin (profile / projects / general)
 
-netlify/functions/   # GitHub OAuth handshake for the CMS login
-  auth.mjs           # step 1: hand off to GitHub
-  callback.mjs       # step 2: exchange the code for a token
+netlify/functions/
+  content.mjs        # /api/content — serves the repository's content as one JSON
+  admin-session.mjs  # /api/admin/session — password sign-in, sign-out, "am I signed in?"
+  admin-save.mjs     # /api/admin/save — commits one content file
+  admin-upload.mjs   # /api/admin/upload — commits one uploaded image
+  lib/               # shared: the session cookie, the repo writes, the YAML round trip
 
 src/
+  admin/
+    AdminApp.jsx     # the admin itself — sign-in, the section list, the editor
+    Field.jsx        # one recursive component covering every field kind
+    fields.yml       # which fields exist, per page and per project
   content/
     index.js         # loads content/*.yml and hands plain objects to components
     navigation.js    # nav structure (code, not content — anchors must match section ids)

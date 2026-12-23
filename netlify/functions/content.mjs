@@ -35,9 +35,47 @@ async function readYaml(path) {
   }
 }
 
+/**
+ * Which project files exist right now.
+ *
+ * The manifest is what this build was told; a project created in the admin
+ * since then is not in it. When a token is available — the same one the admin
+ * writes with — the directory is listed instead, so a new project appears
+ * without waiting for a deploy. The two are merged rather than swapped, so a
+ * listing that fails costs nothing.
+ */
+async function projectFiles() {
+  const known = manifest.projects ?? []
+  const token = process.env.GITHUB_TOKEN
+  if (!token) return known
+
+  try {
+    const res = await fetch(
+      `https://api.github.com/repos/${REPO}/contents/content/projects?ref=${encodeURIComponent(BRANCH)}`,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: 'application/vnd.github+json',
+          'User-Agent': 'portfolio-content'
+        },
+        signal: AbortSignal.timeout(5000)
+      }
+    )
+    if (!res.ok) return known
+    const listed = (await res.json())
+      .filter((entry) => entry.type === 'file' && entry.name.endsWith('.yml'))
+      .map((entry) => entry.name)
+    // A file the listing does not have has been deleted, so the listing wins
+    // when it worked; the manifest only fills in if it did not.
+    return listed.length ? listed : known
+  } catch {
+    return known
+  }
+}
+
 export default async function handler() {
   const pages = manifest.pages ?? []
-  const files = manifest.projects ?? []
+  const files = await projectFiles()
 
   const [pageResults, projectResults] = await Promise.all([
     Promise.all(pages.map((name) => readYaml(`content/${name}.yml`))),

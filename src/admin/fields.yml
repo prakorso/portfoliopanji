@@ -1,0 +1,748 @@
+pages:
+  - name: homepage
+    label: Homepage
+    file: homepage
+    description: The front page. The preview on the right shows exactly where each of these appears.
+    fields:
+      - name: hero
+        label: ① Hero
+        widget: object
+        hint: The first screen visitors see, at the very top of the homepage.
+        fields:
+          - name: eyebrow
+            label: Small text above the main heading
+            widget: string
+            hint: The small blue text sitting above the big heading. Currently "Marketing Professional".
+          - name: headingLines
+            label: Main heading
+            widget: list
+            hint: The huge headline, one line per row. Tick "Show this line in blue" to highlight a line the way PERFORMANCE and GROWTH are.
+            itemLabel: Heading line
+            summary: "{{fields.text}}"
+            fields:
+              - name: text
+                label: Line text
+                widget: string
+              - name: accent
+                label: Show this line in blue
+                widget: boolean
+                default: false
+          - name: description
+            label: Hero introduction
+            widget: text
+            hint: The paragraph directly below the main heading.
+          - name: primaryCtaLabel
+            label: Main button text
+            widget: string
+            hint: The solid blue button. Currently "View selected work".
+          - name: primaryCtaHref
+            label: Main button link
+            widget: string
+            hint: "Where the blue button jumps to. Use #projects, #about, #contact, or a full web address."
+          - name: secondaryCtaLabel
+            label: Second button text
+            widget: string
+            hint: The outlined button next to the blue one.
+          - name: secondaryCtaHref
+            label: Second button link
+            widget: string
+            hint: "Usually #contact."
+          - name: image
+            label: Hero photo
+            widget: image
+            hint: The large photo on the right of the hero. A tall portrait crop (roughly 4 wide by 5 tall) fits best. Use JPG or PNG — phone HEIC files will not display in a browser.
+            required: false
+            folder: profile
+          - name: imageAlt
+            label: Photo description
+            widget: string
+            hint: Describes the photo for screen readers and search engines. Not visible on the page.
+            required: false
+          - name: badge
+            label: Badge under the photo
+            widget: string
+            hint: The small pill overlapping the bottom of the photo.
+            required: false
+      - name: stats
+        label: ② Hero statistics
+        widget: list
+        hint: The three figures directly under the hero, for example "8+ / Years Professional Experience".
+        itemLabel: Statistic
+        summary: "{{fields.value}} — {{fields.label}}"
+        fields:
+          - name: value
+            label: Number
+            widget: string
+            hint: For example 8+, 3, or ∞
+          - name: label
+            label: Wording under the number
+            widget: string
+      - name: projectsSection
+        label: ③ Featured projects heading
+        widget: object
+        fields:
+          - name: label
+            label: Small label above the heading
+            widget: string
+          - name: title
+            label: Section heading
+            widget: string
+            hint: Currently "Selected Work".
+          - name: lead
+            label: Sentence under the heading
+            widget: text
+      - name: impact
+        label: ④ Impact
+        widget: object
+        hint: The band of large figures partway down the homepage.
+        fields:
+          - name: label
+            label: Small label above the heading
+            widget: string
+          - name: title
+            label: Section heading
+            widget: string
+            hint: Currently "Impact That Matters".
+          - name: items
+            label: Impact numbers
+            widget: list
+            hint: The large figures shown across the Impact band.
+            itemLabel: Number
+            summary: "{{fields.value}} — {{fields.label}}"
+            fields:
+              - name: value
+                label: The number
+                widget: string
+                hint: For example 4X or +727%
+              - name: label
+                label: What it measures
+                widget: string
+          - name: attribution
+            label: Who these results belong to
+            widget: string
+            hint: The company the results were achieved at, for example "Axioo Indonesia".
+            required: false
+          - name: note
+            label: Supporting text under the numbers
+            widget: text
+            hint: The small print below the numbers. Keep it clear which company and which period these results are from.
+            required: false
+  - name: about
+    label: About
+    file: about
+    description: The About section on the homepage, and the four discipline cards beside it.
+    fields:
+      - name: label
+        label: Small label above the heading
+        widget: string
+        hint: Currently "About me".
+      - name: heading
+        label: Heading
+        widget: string
+        hint: The first part of the heading
+      - name: headingAccent
+        label: Heading — highlighted part
+        widget: string
+        hint: The end of the heading, shown in blue.
+        required: false
+      - name: description
+        label: Description
+        widget: text
+        hint: The main paragraph under the heading.
+      - name: note
+        label: Extra note
+        widget: text
+        hint: The smaller, dimmer paragraph below the description. Leave empty to hide it.
+        required: false
+      - name: image
+        label: About photo
+        widget: image
+        hint: Optional — the current About layout does not show a photo, so this is stored for later.
+        required: false
+        folder: profile
+      - name: cvLabel
+        label: CV button text
+        widget: string
+        required: false
+      - name: cvUrl
+        label: CV file to download
+        widget: file
+        hint: Upload your CV as a PDF. The Download CV button only appears once a file is here.
+        required: false
+        folder: general
+      - name: disciplines
+        label: The four discipline cards
+        widget: list
+        hint: The Brand / Digital / Performance / Growth cards to the right of the About text.
+        itemLabel: Discipline
+        summary: "{{fields.number}} — {{fields.title}}"
+        fields:
+          - name: number
+            label: Number
+            widget: string
+            hint: For example 01
+          - name: title
+            label: Card title
+            widget: string
+          - name: description
+            label: One-line summary
+            widget: string
+            hint: Optional. Leave empty to keep the cards looking exactly as they do now.
+            required: false
+          - name: icon
+            label: Icon
+            widget: select
+            hint: The small line drawing in the corner of the card.
+            options:
+              - label: Brand — hexagon
+                value: brand
+              - label: Digital — screen
+                value: digital
+              - label: Performance — target
+                value: performance
+              - label: Growth — rising line
+                value: growth
+          - name: points
+            label: Bullet points on the card
+            widget: list
+            item:
+              name: point
+              label: Point
+              widget: string
+  - name: experience
+    label: Experience
+    file: experience
+    description: The career timeline running across the middle of the homepage.
+    fields:
+      - name: label
+        label: Small label above the heading
+        widget: string
+      - name: title
+        label: Section heading
+        widget: string
+        hint: Currently "Career Milestones".
+      - name: lead
+        label: Paragraph beside the heading
+        widget: text
+        required: false
+      - name: milestones
+        label: Career milestones
+        widget: list
+        hint: Each entry becomes one point on the timeline, ordered by the number you give it below.
+        itemLabel: Milestone
+        summary: "{{fields.year}} — {{fields.title}}"
+        fields:
+          - name: year
+            label: Year
+            widget: string
+          - name: title
+            label: Current position
+            widget: string
+            hint: The job title shown on the timeline. If you were promoted inside this company, put the title you hold now — the earlier title goes in "Joined as" below, not in a separate milestone.
+          - name: company
+            label: Company
+            widget: string
+            hint: Optional. A small blue company line appears under the position only when filled in.
+            required: false
+          - name: startDate
+            label: Start date
+            widget: string
+            hint: Optional, written however you like, for example "January 2026".
+            required: false
+          - name: endDate
+            label: End date
+            widget: string
+            hint: Optional. Leave empty if this is your current role.
+            required: false
+          - name: joinedAs
+            label: Joined as
+            widget: string
+            hint: Optional. The title you started with at this company, if it differs from the current position. Shown as a small supporting line, for example "Joined as Senior Performance Marketing".
+            required: false
+          - name: promotionDate
+            label: Promotion date
+            widget: string
+            hint: Optional. When you were promoted within this company, for example "June 2026". Shown as a small "Promoted June 2026" line — it does not create a second milestone.
+            required: false
+          - name: promotionNote
+            label: Promotion note
+            widget: string
+            hint: Optional. Use instead of the plain date line if you want to say more, for example "Promoted to Performance Marketing Manager".
+            required: false
+          - name: description
+            label: Short description
+            widget: text
+          - name: achievements
+            label: Achievements
+            widget: list
+            hint: Optional bullet points under the description.
+            required: false
+            item:
+              name: achievement
+              label: Achievement
+              widget: string
+          - name: order
+            label: Position on the timeline
+            widget: number
+            hint: 1 appears first (leftmost on desktop, top on mobile).
+            default: 1
+            valueType: int
+  - name: skills
+    label: Skills
+    file: skills
+    description: The "How I think" steps and the Tools & Technologies strip.
+    fields:
+      - name: tools
+        label: Tools & technologies
+        widget: object
+        fields:
+          - name: label
+            label: Small label above the heading
+            widget: string
+          - name: title
+            label: Heading
+            widget: string
+          - name: groups
+            label: Tool groups
+            widget: list
+            hint: Each group is one row of tool chips.
+            itemLabel: Group
+            summary: "{{fields.group}}"
+            fields:
+              - name: group
+                label: Group name
+                widget: string
+                hint: For example "Performance & Analytics".
+              - name: tools
+                label: Tools in this group
+                widget: list
+                item:
+                  name: tool
+                  label: Tool
+                  widget: string
+      - name: framework
+        label: How I think
+        widget: object
+        fields:
+          - name: label
+            label: Small label above the heading
+            widget: string
+          - name: title
+            label: Heading
+            widget: string
+          - name: titleAccent
+            label: Heading — highlighted part
+            widget: string
+            required: false
+          - name: lead
+            label: Paragraph under the heading
+            widget: text
+            required: false
+          - name: steps
+            label: The four steps
+            widget: list
+            itemLabel: Step
+            summary: "{{fields.number}} — {{fields.title}}"
+            fields:
+              - name: number
+                label: Number
+                widget: string
+              - name: title
+                label: Step name
+                widget: string
+              - name: caption
+                label: One-line summary
+                widget: string
+                required: false
+              - name: points
+                label: Bullet points
+                widget: list
+                item:
+                  name: point
+                  label: Point
+                  widget: string
+  - name: contact
+    label: Contact
+    file: contact
+    description: The final section of the homepage, and the links in the footer.
+    fields:
+      - name: label
+        label: Small label above the heading
+        widget: string
+      - name: title
+        label: Heading
+        widget: string
+        hint: The white part, currently "Let's build".
+      - name: titleAccent
+        label: Heading — highlighted part
+        widget: string
+        hint: The blue part, currently "what's next.".
+        required: false
+      - name: lead
+        label: Paragraph under the heading
+        widget: text
+      - name: ctaLabel
+        label: Button text
+        widget: string
+      - name: email
+        label: Email address
+        widget: string
+        hint: Shown in the contact list and used by the button.
+      - name: phone
+        label: Phone number
+        widget: string
+        hint: Write it however you like, for example 082233184122. It is shown exactly as you type it, and clicking it opens a WhatsApp chat. The row only appears when this is filled in.
+        required: false
+      - name: location
+        label: Location
+        widget: string
+        hint: For example "Jakarta, Indonesia".
+        required: false
+      - name: linkedinLabel
+        label: LinkedIn — text to show
+        widget: string
+        required: false
+      - name: linkedinUrl
+        label: LinkedIn — web address
+        widget: string
+        required: false
+      - name: instagramLabel
+        label: Instagram — text to show
+        widget: string
+        required: false
+      - name: instagramUrl
+        label: Instagram — web address
+        widget: string
+        hint: Used by the footer icon. Leave empty to hide it.
+        required: false
+  - name: general
+    label: Site & footer
+    file: general
+    description: Your name and tagline, used in the top navigation and the footer. The Download item in the menu builds a PDF of this site on the spot, from the content in these collections — there is no file to upload or keep up to date.
+    fields:
+      - name: siteName
+        label: Your name
+        widget: string
+        hint: Shown in the top left and in the footer.
+      - name: tagline
+        label: Tagline
+        widget: string
+        hint: The blue line under your name in the footer.
+projects:
+  label: Projects
+  itemLabel: Project
+  description: One entry per case study. The preview shows the finished page.
+  folder: projects
+  fields:
+    - name: title
+      label: Project name
+      widget: string
+    - name: slug
+      label: Web address
+      widget: string
+      hint: The page address, so "99-group" becomes /projects/99-group. Changing this on an existing project changes its link.
+    - name: displayTitle
+      label: Name in capitals
+      widget: string
+      hint: How the name is written on the card and case study, for example "99 GROUP".
+      required: false
+    - name: number
+      label: Number
+      widget: string
+      hint: Shown on the card corner, for example 01.
+    - name: category
+      label: Category
+      widget: string
+      hint: The blue line above the name, for example "Performance / Growth".
+    - name: categoryShort
+      label: Short category
+      widget: string
+      hint: A shorter version used on the "Related projects" cards.
+      required: false
+    - name: year
+      label: Year
+      widget: string
+      hint: Stored for your own reference. Not shown on the site.
+      required: false
+    - name: order
+      label: Position in the project list
+      widget: number
+      hint: 1 appears first. This sets the running order of the homepage carousel too. Projects sharing a number fall back to alphabetical order.
+      default: 1
+      valueType: int
+    - name: featured
+      label: Featured on Homepage
+      widget: boolean
+      hint: ON puts this project in the homepage carousel, OFF takes it out. That is the whole control — nothing needs changing on the Homepage page. Either way the project keeps its own page at its web address.
+      default: true
+    - name: heroImage
+      label: Main project image
+      widget: image
+      hint: Optional. Replaces the built-in graphic on both the project card and the case study page. Use JPG or PNG.
+      required: false
+      folder: projects
+    - name: heroTreatment
+      label: How that image should be shown
+      widget: select
+      hint: A photograph fills the frame. A logo is usually drawn for a white background, so it is placed on a light plaque instead of being stretched across the dark panel.
+      default: photo
+      options:
+        - label: Photograph — fills the frame
+          value: photo
+        - label: Logo — sits on a light plaque
+          value: logo
+    - name: logo
+      label: Project logo
+      widget: image
+      hint: Optional. A small logo shown in the corner of the project card.
+      required: false
+      folder: projects
+    - name: visual
+      label: Built-in graphic
+      widget: select
+      hint: The illustration used when no main image is uploaded.
+      default: dashboard
+      options:
+        - label: Dashboard / campaign
+          value: dashboard
+        - label: Automotive
+          value: automotive
+        - label: Devices / laptop
+          value: devices
+    - name: tags
+      label: Tags
+      widget: list
+      hint: The small pills on the case study page.
+      required: false
+      item:
+        name: tag
+        label: Tag
+        widget: string
+    - name: shortDescription
+      label: Card description
+      widget: text
+      hint: The sentence on the homepage project card.
+    - name: heroDescription
+      label: Case study introduction
+      widget: text
+      hint: The opening paragraph at the top of the case study page.
+    - name: cardMetrics
+      label: Numbers on the card
+      widget: list
+      hint: Leave empty and the card shows the tags instead.
+      required: false
+      itemLabel: Number
+      summary: "{{fields.value}} — {{fields.label}}"
+      fields:
+        - name: value
+          label: The number
+          widget: string
+        - name: label
+          label: What it measures
+          widget: string
+    - name: chapters
+      label: Case study sections
+      widget: list
+      hint: The main body of the case study — usually Context, Challenge, Strategy and Execution, in the order they should appear.
+      required: false
+      itemLabel: Section
+      summary: "{{fields.label}} — {{fields.title}}"
+      fields:
+        - name: label
+          label: Section label
+          widget: string
+          hint: The small word in the left margin, for example "Challenge".
+        - name: title
+          label: Section heading
+          widget: string
+        - name: body
+          label: Paragraphs
+          widget: list
+          hint: One box per paragraph.
+          required: false
+          item:
+            name: paragraph
+            label: Paragraph
+            widget: text
+        - name: bullets
+          label: Bullet points
+          widget: list
+          hint: Shown as a two-column list of short points.
+          required: false
+          item:
+            name: bullet
+            label: Bullet
+            widget: string
+        - name: columns
+          label: Cards
+          widget: list
+          hint: Small boxes side by side, used for strategy pillars.
+          required: false
+          itemLabel: Card
+          summary: "{{fields.title}}"
+          fields:
+            - name: title
+              label: Card title
+              widget: string
+            - name: items
+              label: Points in this card
+              widget: list
+              item:
+                name: item
+                label: Item
+                widget: string
+    - name: impact
+      label: Measured impact
+      widget: object
+      fields:
+        - name: label
+          label: Section label
+          widget: string
+          default: Measured Impact
+        - name: attribution
+          label: Who these results belong to
+          widget: string
+          required: false
+        - name: note
+          label: Supporting text
+          widget: text
+          hint: The small print explaining where and when the results come from.
+          required: false
+        - name: items
+          label: Result numbers
+          widget: list
+          required: false
+          itemLabel: Number
+          summary: "{{fields.value}} — {{fields.label}}"
+          fields:
+            - name: value
+              label: The number
+              widget: string
+            - name: label
+              label: What it measures
+              widget: string
+        - name: qualitative
+          label: Results in words
+          widget: list
+          hint: Use these instead of numbers where you have no verified figure. Never invent one.
+          required: false
+          item:
+            name: point
+            label: Point
+            widget: string
+    - name: learning
+      label: Key learning
+      widget: text
+      hint: The quote near the bottom of the case study. Leave empty to hide that section.
+      required: false
+    - name: media
+      label: Selected media
+      widget: list
+      hint: Optional. Screenshots, dashboards, creative, campaign or planning material — visual evidence for the work described above. It appears between Measured Impact and Key Learning. Leave the list empty and the whole section stays hidden.
+      required: false
+      itemLabel: Media item
+      summary: "{{fields.type}} · {{fields.title}}"
+      fields:
+        - name: type
+          label: Kind
+          widget: select
+          hint: This decides which fields below are used. The rest can stay empty.
+          default: image
+          options:
+            - label: Image — a picture on the page
+              value: image
+            - label: Video — a card linking out to the video
+              value: video
+        - name: title
+          label: Title
+          widget: string
+          hint: Optional, for both kinds.
+          required: false
+        - name: description
+          label: Description
+          widget: text
+          hint: Optional, for both kinds. One or two lines on what this shows.
+          required: false
+        - name: image
+          label: Image
+          widget: image
+          hint: IMAGE items — this is the picture itself, and the only field an image really needs.
+          required: false
+          folder: projects
+        - name: videoUrl
+          label: Video address
+          widget: string
+          hint: VIDEO items — the TikTok, Instagram, YouTube, Vimeo or other address the card opens. The video is never embedded in the page.
+          required: false
+        - name: thumbnail
+          label: Video thumbnail
+          widget: image
+          hint: VIDEO items, optional. Leave empty and the card shows a plain play panel instead; the layout is the same either way.
+          required: false
+          folder: projects
+        - name: platform
+          label: Platform
+          widget: string
+          hint: VIDEO items, optional. For example TikTok. Shown as small type above the title.
+          required: false
+        - name: linkUrl
+          label: Link address
+          widget: string
+          hint: Optional. Gives an image item somewhere to go; a video already has its own.
+          required: false
+        - name: linkLabel
+          label: Link text
+          widget: string
+          hint: Optional wording for that link. Left empty it reads "Watch video" or "View".
+          required: false
+        - name: order
+          label: Position
+          widget: number
+          hint: 1 appears first. Drag the items to reorder them instead, if you prefer.
+          required: false
+          default: 1
+          valueType: int
+    - name: links
+      label: Related materials
+      widget: list
+      hint: Optional. Addresses worth reading alongside the case study — a site, a campaign, published content. They appear as a short list under Selected Media. An empty list hides that list entirely.
+      required: false
+      itemLabel: Link
+      summary: "{{fields.label}}"
+      fields:
+        - name: label
+          label: Link text
+          widget: string
+          hint: What the link says, e.g. "Watch on TikTok".
+        - name: url
+          label: Address
+          widget: string
+          hint: The full address
+        - name: type
+          label: Kind
+          widget: select
+          hint: Stored for your own reference; it does not change how the link looks.
+          required: false
+          default: website
+          options:
+            - label: Website
+              value: website
+            - label: Campaign
+              value: campaign
+            - label: Video
+              value: video
+            - label: Social media
+              value: social
+            - label: Article
+              value: article
+            - label: Presentation
+              value: presentation
+            - label: Other
+              value: other
+        - name: order
+          label: Position
+          widget: number
+          hint: 1 appears first.
+          required: false
+          default: 1
+          valueType: int
