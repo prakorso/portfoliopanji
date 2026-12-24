@@ -2,9 +2,9 @@
  * Serves the current content of the repository as one JSON document.
  *
  * This is what lets an edit in /admin reach the live site without a rebuild.
- * Decap commits the YAML to GitHub; this reads those files straight from
- * GitHub's raw CDN and hands the browser the result, so the only thing a deploy
- * is still needed for is a change to the code itself.
+ * Saving commits the YAML to GitHub; this reads those files back and hands the
+ * browser the result, so the only thing a deploy is still needed for is a
+ * change to the code itself.
  *
  * It takes no input. The list of files comes from a manifest written at build
  * time (scripts/build-content-manifest.mjs), which keeps a caller from asking
@@ -21,15 +21,59 @@ const REPO = process.env.CONTENT_REPO || 'prakorso/portfoliopanji'
 const BRANCH = process.env.CONTENT_BRANCH || 'main'
 const RAW = `https://raw.githubusercontent.com/${REPO}/${BRANCH}`
 
-/** One file, parsed. A file that fails resolves to null and is left out. */
-async function readYaml(path) {
+/**
+ * One file, as text.
+ *
+ * Read through the API rather than the raw CDN, because raw.githubusercontent
+ * serves with max-age=300 from a shared cache: an edit saved in the admin could
+ * sit behind a stale copy at whichever edge this function happens to ask, and
+ * take five minutes to appear while the repository had it all along. Someone
+ * who has just pressed Save and sees nothing change assumes saving is broken.
+ *
+ * The API is asked at most once a minute per file regardless of traffic,
+ * because the reply this builds is itself cached at Netlify's edge.
+ */
+async function fetchText(path) {
+  const token = process.env.GITHUB_TOKEN
+
+  if (token) {
+    try {
+      const res = await fetch(
+        `https://api.github.com/repos/${REPO}/contents/${path}?ref=${encodeURIComponent(BRANCH)}`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            Accept: 'application/vnd.github.raw',
+            'User-Agent': 'portfolio-content'
+          },
+          signal: AbortSignal.timeout(6000)
+        }
+      )
+      if (res.ok) return res.text()
+      // A 404 is an answer; anything else may be a bad token or a rate limit,
+      // and the CDN below can still serve the site.
+      if (res.status === 404) return null
+    } catch {
+      /* fall through */
+    }
+  }
+
   try {
     const res = await fetch(`${RAW}/${path}`, {
       headers: { Accept: 'text/plain' },
       signal: AbortSignal.timeout(6000)
     })
-    if (!res.ok) return null
-    return parse(await res.text()) ?? null
+    return res.ok ? res.text() : null
+  } catch {
+    return null
+  }
+}
+
+/** One file, parsed. A file that fails resolves to null and is left out. */
+async function readYaml(path) {
+  try {
+    const text = await fetchText(path)
+    return text === null ? null : parse(text) ?? null
   } catch {
     return null
   }

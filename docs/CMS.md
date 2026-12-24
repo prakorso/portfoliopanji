@@ -135,4 +135,4 @@ repo `prakorso/portfoliopanji` saja, dengan izin **Contents: Read and write**.
 | "Situs ini belum punya kata sandi admin" | `ADMIN_PASSWORD` belum diisi — atau sudah diisi tapi situsnya belum di-deploy ulang sejak itu. |
 | "Situs ini belum punya GITHUB_TOKEN" | Token belum diisi, jadi server belum bisa menulis ke repo. |
 | "Berkas itu berubah saat Anda menyunting" | Ada perubahan lain yang masuk duluan. Muat ulang halaman, lalu ulangi suntingan. |
-| Sudah disimpan tapi situs belum berubah | Tunggu sekitar satu menit — jawaban `/api/content` disimpan sebentar di tepi jaringan. |
+| Sudah disimpan tapi situs belum berubah | Tunggu sekitar satu menit, lalu muat ulang. Jawaban `/api/content` disimpan 60 detik di tepi jaringan supaya situs tetap ringan. Kalau lebih dari itu dan masih belum berubah, periksa `GITHUB_TOKEN` — tanpa token, situs membaca lewat CDN GitHub yang cache-nya 5 menit. |
