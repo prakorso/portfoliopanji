@@ -20,7 +20,7 @@ hero:
     - text: Performance
       accent: true
 stats:
-  - value: 8+
+  - value: 9+
     label: Years Professional Experience
   - value: "3"
     label: Selected Projects
